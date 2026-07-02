@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>เว็บเเอปโชว์สินค้าของนักศึกษา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <div class="app-header">
+    <div class="brand">
+      <div class="brand-mark">: )</div>
+      <div class="brand-text">
+        <h1>เว็บเเอปโชว์สินค้าของนักศึกษา</h1>
+        <p>โชว์สินค้าจากนักศึกษา UDRU</p>
+      </div>
+    </div>
+
+    <div class="zone-toggle" id="zoneToggle" data-zone="city">
+      <div class="thumb"></div>
+      <button type="button" id="btnCity" class="active" onclick="setZone('city')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V9l6-4 6 4v12M10 21v-6h4v6"/></svg>
+        ในเมือง
+      </button>
+      <button type="button" id="btnSamphrao" onclick="setZone('samphrao')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-2 4 2 6 0s4 2 6 0 4 2 6 0M2 17c2-2 4 2 6 0s4 2 6 0 4 2 6 0"/></svg>
+        สามพร้าว
+      </button>
+    </div>
+    <div class="zone-caption" id="zoneCaption">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      กำลังแสดงสินค้าโซน: ในเมือง
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- intro card -->
+    <div class="desc-card">
+      <span class="eyebrow">เกี่ยวกับหน้านี้</span>
+      <p>พื้นที่โชว์สินค้าจากนักศึกษาในมหาวิทยาลัย เลือกโซนด้านบน แล้วกดปุ่ม + เพื่อโพสต์สินค้าของคุณให้เพื่อน ๆ เห็น</p>
+    </div>
+
+    <h3 class="grid-title">
+      <span style="display:flex;align-items:center;gap:6px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--river)" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        สินค้าที่โพสต์
+      </span>
+      <span class="count" id="postCount">0 รายการ</span>
+    </h3>
+
+    <!-- product grid (filled by JS) -->
+    <div class="product-grid" id="productGrid"></div>
+
+    <!-- empty state -->
+    <div class="empty-state" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>
+      <strong>ยังไม่มีสินค้าในโซนนี้</strong>
+      <p>เป็นคนแรกที่โพสต์สินค้าในโซนนี้ กดปุ่ม + ด้านล่างเพื่อเริ่มโพสต์ได้เลย</p>
+    </div>
+
+    <footer>
+      Development by <a href="https://portfolios-six-rosy.vercel.app/#isme" target="_blank" rel="noopener noreferrer">BOSSCODE</a>
+      • Donate for me <a href="https://www.instagram.com/kentoxdx/" target="_blank" rel="noopener noreferrer">PAYME</a>
+    </footer>
+  </div>
+</div>
+
+<!-- floating post button -->
+<button class="fab" onclick="openPostForm()" aria-label="โพสต์สินค้า">
+  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<!-- product detail sheet -->
+<div class="sheet-overlay" id="detailOverlay" onclick="closeOverlayOnBackdrop(event,'detailOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-image" id="sheetImage">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+    </div>
+    <h3 id="sheetName">-</h3>
+    <div class="sheet-shop" id="sheetShop">-</div>
+    <div class="sheet-price" id="sheetPrice">-</div>
+    <p class="sheet-desc" id="sheetDesc">-</p>
+    <div class="contact-list" id="sheetContacts"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" onclick="closeDetail()">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- post-product form sheet -->
+<div class="sheet-overlay" id="postOverlay" onclick="closeOverlayOnBackdrop(event,'postOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="form-title">โพสต์สินค้าของคุณ</h3>
+    <p class="form-sub">กรอกข้อมูลสินค้า แล้วเลือกโซนที่จะให้จัดส่ง/นัดรับได้</p>
+
+    <div class="note-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      โพสต์ของคุณจะถูกบันทึกลงฐานข้อมูลกลาง (Firestore) และแสดงให้ทุกคนที่เข้าเว็บนี้เห็นทันที
+    </div>
+
+    <form id="postForm">
+      <div class="field">
+        <label>รูปสินค้า</label>
+        <div class="image-upload" id="imageUploadBox">
+          <input type="file" id="inputImage" accept="image/*">
+          <div class="upload-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            แตะเพื่อเลือกรูปสินค้า (ไม่บังคับ)
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inputShop">ชื่อร้าน / ชื่อผู้ขาย</label>
+        <input type="text" id="inputShop" placeholder="เช่น ร้านขนมพี่ปุ้ย">
+      </div>
+      <div class="field">
+        <label for="inputName">ชื่อสินค้า</label>
+        <input type="text" id="inputName" placeholder="เช่น คุกกี้เนยสด แพ็ค 5 ชิ้น">
+      </div>
+      <div class="field">
+        <label for="inputPrice">เริ่มต้นที่ (บาท)</label>
+        <input type="number" id="inputPrice" placeholder="เช่น 45" min="0">
+      </div>
+      <div class="field">
+        <label for="inputDesc">คำอธิบายสินค้า</label>
+        <textarea id="inputDesc" rows="3" placeholder="รายละเอียดสั้น ๆ เกี่ยวกับสินค้า"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="inputLine">LINE ID</label>
+        <div class="social-field line">
+          <div class="social-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.94 2 10.7c0 4.06 3.28 7.47 7.72 8.42.55.12.85-.24.85-.53l-.02-1.87c-2.16.47-2.62-1.02-2.62-1.02-.35-.9-.87-1.14-.87-1.14-.71-.49.05-.48.05-.48.79.05 1.2.81 1.2.81.7 1.2 1.84.85 2.29.65.07-.5.27-.85.5-1.05-1.72-.2-3.53-.86-3.53-3.83 0-.85.3-1.54.79-2.08-.08-.2-.34-1 .08-2.08 0 0 .65-.21 2.12.79.62-.17 1.28-.26 1.94-.26.66 0 1.32.09 1.94.26 1.47-1 2.12-.79 2.12-.79.42 1.08.16 1.88.08 2.08.5.54.79 1.23.79 2.08 0 2.98-1.81 3.63-3.54 3.82.28.24.52.71.52 1.44l-.02 2.13c0 .29.3.65.86.53C18.72 18.17 22 14.76 22 10.7 22 5.94 17.52 2 12 2z"/></svg>
+          </div>
+          <input type="text" id="inputLine" placeholder="เช่น @yourshop">
+        </div>
+      </div>
+      <div class="field">
+        <label for="inputFb">Facebook</label>
+        <div class="social-field fb">
+          <div class="social-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h2.6l.4-3H13V9c0-.87.24-1.46 1.5-1.46H16V4.9c-.26-.03-1.15-.1-2.19-.1-2.17 0-3.65 1.32-3.65 3.75V11H8v3h2.16v8H13z"/></svg>
+          </div>
+          <input type="text" id="inputFb" placeholder="ชื่อเพจ หรือลิงก์โปรไฟล์">
+        </div>
+      </div>
+      <div class="field">
+        <label for="inputIg">Instagram</label>
+        <div class="social-field ig">
+          <div class="social-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.7 0 3.05.01 4.12.06 1.06.05 1.79.22 2.43.47a4.9 4.9 0 0 1 1.77 1.15 4.9 4.9 0 0 1 1.15 1.77c.25.64.42 1.37.47 2.43.05 1.07.06 1.42.06 4.12s-.01 3.05-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.77 4.9 4.9 0 0 1-1.77 1.15c-.64.25-1.37.42-2.43.47-1.07.05-1.42.06-4.12.06s-3.05-.01-4.12-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.77-1.15 4.9 4.9 0 0 1-1.15-1.77c-.25-.64-.42-1.37-.47-2.43C2.01 15.05 2 14.7 2 12s.01-3.05.06-4.12c.05-1.06.22-1.79.47-2.43a4.9 4.9 0 0 1 1.15-1.77A4.9 4.9 0 0 1 5.45.53c.64-.25 1.37-.42 2.43-.47C8.95.01 9.3 0 12 0zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.2-8.4a1.17 1.17 0 1 1 0-2.34 1.17 1.17 0 0 1 0 2.34z"/></svg>
+          </div>
+          <input type="text" id="inputIg" placeholder="เช่น @yourshop">
+        </div>
+        <p class="field-hint">กรอกช่องทางติดต่ออย่างน้อย 1 ช่องทาง (LINE, Facebook หรือ Instagram)</p>
+      </div>
+
+      <div class="field">
+        <label>โซนที่ส่ง/นัดรับได้</label>
+        <div class="field-zone">
+          <div class="zone-pick picked" id="zonePickCity" onclick="pickFormZone('city')">ในเมือง</div>
+          <div class="zone-pick" id="zonePickSamphrao" onclick="pickFormZone('samphrao')">สามพร้าว</div>
+        </div>
+      </div>
+
+      <div class="field-error" id="formError"></div>
+
+      <div class="sheet-actions" style="margin-top:18px;">
+        <button type="button" class="btn btn-ghost" onclick="closePostForm()">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="submitPostBtn">โพสต์สินค้า</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
